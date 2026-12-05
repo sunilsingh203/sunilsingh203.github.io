@@ -233,6 +233,14 @@
       `<circle cx="16" cy="9" r="5.2" fill="url(#ig-red)" stroke="#901414"/>${gloss(14.3, 7.3, 2, 1.3)}` +
       `<circle cx="22.5" cy="24.8" r="1.6" fill="#ffd23f"/><circle cx="9.5" cy="24.8" r="1.6" fill="#4be37f"/>`),
 
+    database: S(
+      `<path d="M5 8v16c0 2.5 4.9 4.5 11 4.5s11-2 11-4.5V8z" fill="url(#ig-blue)" stroke="#16409a"/>` +
+      `<path d="M5 13.5c0 2.5 4.9 4.5 11 4.5s11-2 11-4.5M5 19c0 2.5 4.9 4.5 11 4.5s11-2 11-4.5" fill="none" stroke="#9cc6ff" stroke-width="1.2"/>` +
+      `<ellipse cx="16" cy="8" rx="11" ry="4.5" fill="url(#ig-sky)" stroke="#16409a"/>`),
+    api: S(
+      `<rect x="2.5" y="6.5" width="27" height="19" rx="3" fill="url(#ig-dark)" stroke="#0c0e12"/>` +
+      `<text x="16" y="19.6" text-anchor="middle" font-family="Consolas,'Courier New',monospace" font-size="9" font-weight="700" fill="#7cd4ff">{ }</text>`),
+
     back: S(arrow),
     forward: S(`<g transform="matrix(-1 0 0 1 32 0)">${arrow}</g>`),
   };

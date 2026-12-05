@@ -155,7 +155,11 @@ window.PORTFOLIO = {
     },
   ],
 
-  /* Skills. level = 0–100 (shown as a retro progress bar) */
+  /* Skills. level = 0–100 (shown as a retro progress bar)
+     Each skill gets its logo automatically from its name (React, Python,
+     Docker, AWS, ...). "HTML & CSS" shows both logos. To pick a logo
+     yourself add  icon: "react"  (any name from https://devicon.dev),
+     icon: "assets/my-logo.png", or  icons: ["html5", "css3"]. */
   skills: [
     {
       category: "Languages",

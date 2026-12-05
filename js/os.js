@@ -1014,6 +1014,53 @@
   /* ---------- Skills ---------- */
   const levelLabel = v => (v >= 85 ? 'Expert' : v >= 70 ? 'Advanced' : v >= 50 ? 'Intermediate' : 'Learning');
 
+  /* ---------- Skill logos ----------
+     Logos come from the Devicon set (pinned version) and are picked from the
+     skill name: "HTML & CSS" -> html5 + css3. Set `icon: "slug"` (or a list in
+     `icons`, or an image URL) on a skill in data.js to choose one yourself. */
+  const DEVICON = 'https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons';
+  const DEVICON_VARIANT = { django: 'plain', graphql: 'plain', jest: 'plain', amazonwebservices: 'original-wordmark' };
+  const SKILL_RULES = [
+    ['reactnative', /\breact[\s-]*native\b/], ['react', /\breact(\.?js)?\b/], ['nextjs', /\bnext(\.?js)?\b/],
+    ['vuejs', /\bvue(\.?js)?\b/], ['angular', /\bangular/], ['svelte', /\bsvelte/], ['redux', /\bredux/],
+    ['typescript', /\btypescript\b|^ts$/], ['javascript', /\bjavascript\b|^js$|\becmascript/], ['java', /\bjava\b/],
+    ['python', /\bpython/], ['cplusplus', /c\+\+|\bcpp\b/], ['csharp', /c#|\bc\s*sharp\b/], ['dot-net', /\.net\b|\bdotnet\b/],
+    ['c', /^c$/], ['go', /^go$|\bgolang\b/], ['rust', /\brust\b/], ['kotlin', /\bkotlin/], ['swift', /\bswift/],
+    ['php', /\bphp\b/], ['ruby', /\bruby/], ['dart', /\bdart\b/], ['flutter', /\bflutter/],
+    ['tailwindcss', /\btailwind/], ['sass', /\bs[ac]ss\b/], ['bootstrap', /\bbootstrap/], ['jquery', /\bjquery/],
+    ['html5', /\bhtml/], ['css3', /\bcss3?\b/],
+    ['nodejs', /\bnode(\.?js)?\b/], ['express', /\bexpress/], ['django', /\bdjango/], ['flask', /\bflask/],
+    ['fastapi', /\bfastapi/], ['spring', /\bspring/], ['graphql', /\bgraphql/],
+    ['mongodb', /\bmongo/], ['postgresql', /\bpostgres/], ['mysql', /\bmysql/], ['sqlite', /\bsqlite/],
+    ['redis', /\bredis/], ['firebase', /\bfirebase/], ['supabase', /\bsupabase/],
+    ['amazonwebservices', /\baws\b|amazon web services/], ['googlecloud', /\bgcp\b|google cloud/], ['azure', /\bazure/],
+    ['docker', /\bdocker/], ['kubernetes', /\bkubernetes|\bk8s\b/], ['github', /\bgithub/], ['gitlab', /\bgitlab/],
+    ['git', /^git\b|\bgit$/], ['linux', /\blinux|\bubuntu/], ['bash', /\bbash\b|\bshell\b/], ['vscode', /\bvs ?code/],
+    ['figma', /\bfigma/], ['jest', /\bjest\b/], ['webpack', /\bwebpack/], ['vite', /\bvite\b/], ['npm', /\bnpm\b/],
+    ['nginx', /\bnginx/], ['android', /\bandroid/], ['jira', /\bjira/], ['postman', /\bpostman/],
+    ['tensorflow', /\btensorflow/], ['pytorch', /\bpytorch/], ['pandas', /\bpandas/], ['numpy', /\bnumpy/],
+    ['vercel', /\bvercel/], ['netlify', /\bnetlify/],
+  ];
+  const DEVICON_SLUGS = new Set(SKILL_RULES.map(r => r[0]));
+
+  function skillLogoIds(s) {
+    const given = s.icons || (s.icon ? [s.icon] : null);
+    let ids = given || String(s.name || '').split(/\s*(?:\/|,|&|\band\b)\s*/i).map(part => {
+      const p = part.trim().toLowerCase();
+      const r = SKILL_RULES.find(([, re]) => re.test(p));
+      return r && r[0];
+    }).filter(Boolean);
+    ids = [...new Set(ids)].slice(0, 2);
+    if (!ids.length) ids = [/sql|database|\bdb\b/i.test(s.name) ? 'database' : /\bapi|rest\b|http/i.test(s.name) ? 'api' : 'code'];
+    return ids;
+  }
+
+  function logoHTML(id) {
+    if (ICONS[id] && !DEVICON_SLUGS.has(id)) return `<span class="skill-logo">${ICONS[id]}</span>`;
+    const src = /[/.]/.test(id) ? id : `${DEVICON}/${id}/${id}-${DEVICON_VARIANT[id] || 'original'}.svg`;
+    return `<span class="skill-logo"><img class="skill-img" src="${esc(src)}" alt="" loading="lazy" draggable="false" referrerpolicy="no-referrer"></span>`;
+  }
+
   function openSkills() {
     const ex = reuse('skills');
     if (ex) return ex;
@@ -1022,19 +1069,31 @@
       <div class="tabs-host" style="display:flex;flex:1;min-height:0"></div>
       <div class="btn-row"><button class="btn default" data-act="ok">OK</button></div>
     </div>`);
-    $('.tabs-host', body).appendChild(tabs(D.skills.map(c => ({
-      label: c.category,
-      content: () => `${c.note ? `<p>${esc(c.note)}</p>` : ''}${c.items.map(s => {
-        const v = clamp(+s.level || 0, 0, 100);
-        return `<div class="skill">
-          <div class="skill-top"><span>${esc(s.name)}</span><span class="muted">${esc(s.label || levelLabel(v))}</span></div>
-          <div class="progress field" role="progressbar" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(s.name)}"><div class="progress-fill grow" style="--v:${v}"></div></div>
-        </div>`;
-      }).join('')}`,
-    }))));
+    // A logo that fails to load (offline, unknown name) falls back to a built-in icon
+    body.addEventListener('error', e => {
+      if (e.target.classList && e.target.classList.contains('skill-img')) e.target.parentElement.innerHTML = ICONS.code;
+    }, true);
+    const overview = () => `<div class="skill-grid">${D.skills.flatMap(c => c.items).map(s =>
+      `<div class="skill-tile" title="${esc(s.name)}"><div class="skill-logos">${skillLogoIds(s).map(logoHTML).join('')}</div><span>${esc(s.name)}</span></div>`).join('')}</div>`;
+    $('.tabs-host', body).appendChild(tabs([
+      { label: 'Overview', content: overview },
+      ...D.skills.map(c => ({
+        label: c.category,
+        content: () => `${c.note ? `<p>${esc(c.note)}</p>` : ''}${c.items.map(s => {
+          const v = clamp(+s.level || 0, 0, 100);
+          return `<div class="skill">
+            <div class="skill-logos">${skillLogoIds(s).map(logoHTML).join('')}</div>
+            <div class="skill-main">
+              <div class="skill-top"><span>${esc(s.name)}</span><span class="muted">${esc(s.label || levelLabel(v))}</span></div>
+              <div class="progress field" role="progressbar" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(s.name)}"><div class="progress-fill grow" style="--v:${v}"></div></div>
+            </div>
+          </div>`;
+        }).join('')}`,
+      })),
+    ]));
     let win;
     $('[data-act="ok"]', body).addEventListener('click', () => win.close());
-    win = WM.create({ key: 'skills', title: 'Skills Properties', icon: 'skills', width: 470, height: 470, body });
+    win = WM.create({ key: 'skills', title: 'Skills Properties', icon: 'skills', width: 500, height: 490, body });
     return win;
   }
 
