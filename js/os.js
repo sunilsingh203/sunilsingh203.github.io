@@ -43,7 +43,7 @@
   // Mouse users double-click; touch / pen users single-tap.
   let lastPointer = 'mouse';
   window.addEventListener('pointerdown', e => { lastPointer = e.pointerType || 'mouse'; }, true);
-  const tapOpens = () => lastPointer !== 'mouse';
+  const tapOpens = () => lastPointer !== 'mouse' || settings.singleClick;
 
   // The element that launched the next window (for the zoom-outline effect)
   let launchRect = null;
@@ -57,10 +57,41 @@
     { id: 'midnight', label: 'Midnight', desc: 'A dark theme with violet accents. Easy on the eyes at night.' },
     { id: 'spruce', label: 'Spruce', desc: 'Calm mint-green windows with forest title bars.' },
     { id: 'desert', label: 'Desert', desc: 'Warm sand-colored windows with rust accents.' },
+    { id: 'ocean', label: 'Ocean', desc: 'Cool steel-blue windows with deep-sea title bars.' },
+    { id: 'rose', label: 'Rose', desc: 'Soft pink windows with berry accents.' },
+    { id: 'slate', label: 'Slate', desc: 'A modern dark gray theme with bright blue accents.' },
+    { id: 'terminal', label: 'Terminal', desc: 'Green phosphor on black, like an old monochrome monitor.' },
+    { id: 'contrast', label: 'High Contrast', desc: 'Bold white on black with bright highlights, for maximum readability.' },
   ];
-  const settings = Object.assign({ theme: 'classic', wallpaper: 'teal', crt: true, anim: true, sound: true, welcome: true }, store.get('settings', {}));
-  if (!THEMES.some(t => t.id === settings.theme)) settings.theme = 'classic';
+  const WALLPAPERS = [
+    { id: 'teal', label: 'Classic Teal' },
+    { id: 'clouds', label: 'Clouds' },
+    { id: 'sunset', label: 'Sunset Grid' },
+    { id: 'night', label: 'Starry Night' },
+    { id: 'aurora', label: 'Aurora' },
+    { id: 'blueprint', label: 'Blueprint' },
+    { id: 'ripples', label: 'Ripples' },
+    { id: 'plum', label: 'Plum Weave' },
+    { id: 'solid', label: 'Solid Color' },
+  ];
+  // w/h = grid cell in px, ico = icon size in px
+  const ICON_SIZES = {
+    small: { label: 'Small', w: 70, h: 66, ico: 24 },
+    medium: { label: 'Medium', w: 84, h: 84, ico: 32 },
+    large: { label: 'Large', w: 104, h: 106, ico: 48 },
+  };
+  const DEFAULTS = {
+    theme: 'classic', wallpaper: 'teal', wpColor: '#008080',
+    iconSize: 'medium', iconSort: 'default', snap: true, singleClick: false, hero: true,
+    clock24: false, clockSec: false, crt: true, anim: true, sound: true, welcome: true,
+  };
+  const settings = Object.assign({}, DEFAULTS, store.get('settings', {}));
+  if (!THEMES.some(t => t.id === settings.theme)) settings.theme = DEFAULTS.theme;
+  if (!WALLPAPERS.some(w => w.id === settings.wallpaper)) settings.wallpaper = DEFAULTS.wallpaper;
+  if (!ICON_SIZES[settings.iconSize]) settings.iconSize = DEFAULTS.iconSize;
+  if (!/^#[0-9a-f]{6}$/i.test(settings.wpColor)) settings.wpColor = DEFAULTS.wpColor;
   const saveSettings = () => store.set('settings', settings);
+  const setSetting = (k, v) => { settings[k] = v; saveSettings(); applySettings(); };
 
   const Sound = {
     ctx: null,
@@ -97,12 +128,20 @@
   function applySettings() {
     document.documentElement.dataset.theme = settings.theme;
     if (FS) buildStartMenu(); // refresh the theme check marks
-    $('#desktop').className = `desktop wp-${settings.wallpaper}`;
+    const desk = $('#desktop');
+    desk.className = `desktop wp-${settings.wallpaper}`;
+    desk.style.setProperty('--wp-color', settings.wpColor);
     document.body.classList.toggle('crt-on', !!settings.crt);
     document.body.classList.toggle('no-anim', !settings.anim);
+    document.body.classList.toggle('single-click', !!settings.singleClick);
+    $('#desk-hero').hidden = !settings.hero;
+    const verb = $('.hero-verb');
+    if (verb) verb.textContent = window.matchMedia('(pointer: coarse)').matches ? 'Tap' : settings.singleClick ? 'Click' : 'Double-click';
+    applyIconLayout();
     const vol = $('#vol-btn');
     vol.innerHTML = settings.sound ? ICONS.sound : ICONS.mute;
     vol.title = settings.sound ? 'Sound on' : 'Sound off';
+    tickClock();
   }
 
   /* ---------------------------------------------------------------------
@@ -904,7 +943,7 @@
         <ul>
           <li>Open <b>Command Prompt</b> and type <code>help</code>.</li>
           <li><b>Start → Run...</b> understands names like <code>resume</code>, <code>projects</code> or <code>cmd</code>.</li>
-          <li>Right-click the desktop for more options. <b>Start → Settings → Display</b> changes the wallpaper and effects.</li>
+          <li>Right-click the desktop for more options. The <b>Settings</b> icon changes the theme, wallpaper, icon size, clock and effects.</li>
         </ul>`,
     });
   }
@@ -1292,7 +1331,9 @@
         '  JOURNEY      Run the Journey Setup Wizard',
         '  HIRE         The best command',
         '  SNAKE, PAIRS Take a break and play a game',
-        '  THEME <name> Switch theme (classic, midnight, spruce, desert)',
+        '  THEME <name> Switch theme (type THEME to list them)',
+        '  WALLPAPER    Change the wallpaper (type WALLPAPER to list)',
+        '  ICONS <size> Desktop icon size: small, medium or large',
         '',
         '  DIR, CD      Browse the file system',
         '  TYPE <file>  Show a text file',
@@ -1318,6 +1359,20 @@
         saveSettings();
         applySettings();
         print(`Theme changed to ${t.label}.`);
+      },
+      wallpaper: arg => {
+        const w = WALLPAPERS.find(x => x.id === (arg || '').toLowerCase());
+        if (!w) { print(`Usage: WALLPAPER <name>
+Wallpapers: ${WALLPAPERS.map(x => x.id).join(', ')}  (current: ${settings.wallpaper})`); return; }
+        setSetting('wallpaper', w.id);
+        print(`Wallpaper changed to ${w.label}.`);
+      },
+      icons: arg => {
+        const k = (arg || '').toLowerCase();
+        if (!ICON_SIZES[k]) { print(`Usage: ICONS <size>
+Sizes: ${Object.keys(ICON_SIZES).join(', ')}  (current: ${settings.iconSize})`); return; }
+        setSetting('iconSize', k);
+        print(`Desktop icons are now ${ICON_SIZES[k].label.toLowerCase()}.`);
       },
       snake: () => { print('Loading Snake...'); openApp('snake'); },
       pairs: () => { print('Loading Pairs...'); openApp('pairs'); },
@@ -1706,52 +1761,31 @@
     return win;
   }
 
-  /* ---------- Display Properties ---------- */
-  const WALLPAPERS = [
-    { id: 'teal', label: 'Classic Teal' },
-    { id: 'clouds', label: 'Clouds' },
-    { id: 'sunset', label: 'Sunset Grid' },
-    { id: 'night', label: 'Starry Night' },
-    { id: 'plum', label: 'Plum Weave' },
-  ];
-
+  /* ---------- Settings (Display Properties) ---------- */
   function openDisplay() {
     const ex = reuse('display');
     if (ex) return ex;
     const draft = { ...settings };
-    const background = () => {
-      const el = h(`<div>
-        <div class="mini-monitor"><div class="mini-screen wp-${draft.wallpaper}"></div></div>
-        <label>Wallpaper:</label>
-        <div class="listbox field" role="listbox">${WALLPAPERS.map(w => `<button class="list-opt${w.id === draft.wallpaper ? ' selected' : ''}" role="option" data-id="${w.id}">${esc(w.label)}</button>`).join('')}</div>
-      </div>`);
-      el.addEventListener('click', e => {
-        const o = e.target.closest('.list-opt');
-        if (!o) return;
-        draft.wallpaper = o.dataset.id;
-        $$('.list-opt', el).forEach(x => x.classList.toggle('selected', x === o));
-        $('.mini-screen', el).className = `mini-screen wp-${draft.wallpaper}`;
-      });
-      return el;
-    };
-    const effects = () => {
-      const cb = (k, label) => `<label class="check"><input type="checkbox" data-k="${k}"${draft[k] ? ' checked' : ''}> ${label}</label>`;
-      const el = h(`<div>
-        <fieldset class="group" style="margin-top:0"><legend>Visual effects</legend>${cb('crt', 'CRT monitor scanlines')}${cb('anim', 'Animate windows and menus')}</fieldset>
-        <fieldset class="group"><legend>Sound</legend>${cb('sound', 'Play system sounds')}</fieldset>
-        <fieldset class="group"><legend>Startup</legend>${cb('welcome', 'Show the Welcome screen')}
-          <div style="margin-top:8px"><button class="btn" data-act="icons">Reset desktop icons</button></div></fieldset>
-      </div>`);
-      el.addEventListener('change', e => { const k = e.target.dataset.k; if (k) draft[k] = e.target.checked; });
-      $('[data-act="icons"]', el).addEventListener('click', () => layoutIcons(true));
-      return el;
-    };
-    const body = h(`<div class="pad-app">
-      <div class="tabs-host" style="display:flex;flex:1;min-height:0"></div>
-      <div class="btn-row foot"><button class="btn default" data-act="ok">OK</button><button class="btn" data-act="cancel">Cancel</button><button class="btn" data-act="apply">Apply</button></div>
-    </div>`);
+    const cb = (k, label) => `<label class="check"><input type="checkbox" data-k="${k}"${draft[k] ? ' checked' : ''}> ${label}</label>`;
+    const radio = (k, v, label) => `<label class="radio"><input type="radio" name="${k}" data-r="${k}" value="${v}"${draft[k] === v ? ' checked' : ''}> ${label}</label>`;
+    // Checkboxes (data-k) and radios (data-r) write straight into the draft
+    const bindInputs = el => el.addEventListener('change', e => {
+      const t = e.target;
+      if (t.dataset.k) draft[t.dataset.k] = t.checked;
+      if (t.dataset.r) draft[t.dataset.r] = t.value;
+    });
+    // Keep the chosen option visible in a scrolling list
+    const scrollToSelected = el => requestAnimationFrame(() => {
+      const o = $('.list-opt.selected', el), lb = o && o.parentElement;
+      if (!o) return;
+      if (o.offsetTop < lb.scrollTop) lb.scrollTop = o.offsetTop - 2;
+      else if (o.offsetTop + o.offsetHeight > lb.scrollTop + lb.clientHeight) lb.scrollTop = o.offsetTop + o.offsetHeight - lb.clientHeight + 2;
+    });
+    const listbox = (items, current) =>
+      `<div class="listbox tall field" role="listbox">${items.map(o => `<button class="list-opt${o.id === current ? ' selected' : ''}" role="option" data-id="${o.id}">${esc(o.label)}</button>`).join('')}</div>`;
+
     const appearance = () => {
-      const preview = id => `<div class="theme-preview" data-theme="${id}">
+      const preview = id => `<div class="theme-preview wp-${draft.wallpaper}" data-theme="${id}" style="--wp-color:${draft.wpColor}">
         <div class="tp-window tp-back"><div class="tp-title inactive"><span>Inactive window</span></div></div>
         <div class="tp-window">
           <div class="tp-title"><span>Active window</span><span class="tp-x">×</span></div>
@@ -1760,30 +1794,110 @@
       </div>`;
       const el = h(`<div>
         <div class="tp-host"></div>
-        <label>Theme:</label>
-        <div class="listbox field" role="listbox">${THEMES.map(t => `<button class="list-opt${t.id === draft.theme ? ' selected' : ''}" role="option" data-id="${t.id}">${esc(t.label)}</button>`).join('')}</div>
+        <div class="surprise-row"><label>Theme:</label><button class="btn btn-sm" data-act="surprise">Surprise me!</button></div>
+        ${listbox(THEMES, draft.theme)}
         <p class="theme-desc muted"></p>
       </div>`);
-      const show = id => {
-        $('.tp-host', el).innerHTML = preview(id);
-        $('.theme-desc', el).textContent = THEMES.find(t => t.id === id).desc;
+      const show = () => {
+        $('.tp-host', el).innerHTML = preview(draft.theme);
+        $('.theme-desc', el).textContent = THEMES.find(t => t.id === draft.theme).desc;
+        $$('.list-opt', el).forEach(x => x.classList.toggle('selected', x.dataset.id === draft.theme));
+        scrollToSelected(el);
       };
-      show(draft.theme);
+      show();
       el.addEventListener('click', e => {
         const o = e.target.closest('.list-opt');
-        if (!o) return;
-        draft.theme = o.dataset.id;
-        $$('.list-opt', el).forEach(x => x.classList.toggle('selected', x === o));
-        show(draft.theme);
+        if (o) { draft.theme = o.dataset.id; show(); }
+        if (e.target.closest('[data-act="surprise"]')) {
+          const pick = (arr, not) => { const c = arr.filter(x => x.id !== not); return c[Math.floor(Math.random() * c.length)].id; };
+          draft.theme = pick(THEMES, draft.theme);
+          draft.wallpaper = pick(WALLPAPERS.filter(w => w.id !== 'solid'), draft.wallpaper);
+          show();
+          apply();
+        }
       });
       return el;
     };
+
+    const background = () => {
+      const el = h(`<div>
+        <div class="mini-monitor"><div class="mini-screen"></div></div>
+        <label>Wallpaper:</label>
+        ${listbox(WALLPAPERS, draft.wallpaper)}
+        <div class="wp-color-row"><label for="wp-color">Color:</label><input id="wp-color" type="color" value="${esc(draft.wpColor)}"><span class="muted">Pick any color</span></div>
+      </div>`);
+      const paint = () => {
+        const s = $('.mini-screen', el);
+        s.className = `mini-screen wp-${draft.wallpaper}`;
+        s.style.setProperty('--wp-color', draft.wpColor);
+        $('.wp-color-row', el).hidden = draft.wallpaper !== 'solid';
+      };
+      paint();
+      scrollToSelected(el);
+      el.addEventListener('click', e => {
+        const o = e.target.closest('.list-opt');
+        if (!o) return;
+        draft.wallpaper = o.dataset.id;
+        $$('.list-opt', el).forEach(x => x.classList.toggle('selected', x === o));
+        paint();
+      });
+      $('#wp-color', el).addEventListener('input', e => { draft.wpColor = e.target.value; paint(); });
+      return el;
+    };
+
+    const desktop = () => {
+      const el = h(`<div>
+        <fieldset class="group" style="margin-top:0"><legend>Icon size</legend>
+          <div class="size-pick">${Object.entries(ICON_SIZES).map(([id, s]) => `<label class="size-opt">
+            <span class="size-demo" style="--di:${s.ico}px">${ICONS.computer}</span>
+            <span><input type="radio" name="iconSize" data-r="iconSize" value="${id}"${draft.iconSize === id ? ' checked' : ''}> ${s.label}</span>
+          </label>`).join('')}</div>
+        </fieldset>
+        <fieldset class="group"><legend>Icons</legend>
+          ${cb('snap', 'Align icons to grid when moved')}
+          ${cb('singleClick', 'Open items with a single click')}
+          <div style="margin-top:6px">Sort by:</div>
+          <div style="display:flex;gap:16px">${radio('iconSort', 'default', 'Default order')}${radio('iconSort', 'name', 'Name')}</div>
+          <div class="btn-line"><button class="btn" data-act="arrange">Arrange icons now</button></div>
+        </fieldset>
+        <fieldset class="group"><legend>Desktop</legend>${cb('hero', 'Show my name on the desktop')}</fieldset>
+      </div>`);
+      bindInputs(el);
+      $('[data-act="arrange"]', el).addEventListener('click', () => layoutIcons(true));
+      return el;
+    };
+
+    const effects = () => {
+      const el = h(`<div>
+        <fieldset class="group" style="margin-top:0"><legend>Visual effects</legend>${cb('crt', 'CRT monitor scanlines')}${cb('anim', 'Animate windows and menus')}</fieldset>
+        <fieldset class="group"><legend>Taskbar clock</legend>${cb('clock24', 'Use 24-hour time')}${cb('clockSec', 'Show seconds')}</fieldset>
+        <fieldset class="group"><legend>Sound &amp; startup</legend>${cb('sound', 'Play system sounds')}${cb('welcome', 'Show the Welcome screen')}</fieldset>
+        <div class="btn-line"><button class="btn" data-act="defaults">Restore all defaults</button></div>
+      </div>`);
+      bindInputs(el);
+      $('[data-act="defaults"]', el).addEventListener('click', async () => {
+        const r = await msgBox({ type: 'question', title: 'Settings', buttons: ['Yes', 'No'], text: '<p>Restore every setting to its default value?</p><p class="muted">Theme, wallpaper, icons, clock and effects will be reset.</p>' });
+        if (r !== 0) return;
+        Object.assign(settings, DEFAULTS);
+        saveSettings();
+        applySettings();
+        layoutIcons(true);
+        win.close();
+      });
+      return el;
+    };
+
+    const body = h(`<div class="pad-app">
+      <div class="tabs-host" style="display:flex;flex:1;min-height:0"></div>
+      <div class="btn-row foot"><button class="btn default" data-act="ok">OK</button><button class="btn" data-act="cancel">Cancel</button><button class="btn" data-act="apply">Apply</button></div>
+    </div>`);
     $('.tabs-host', body).appendChild(tabs([
       { label: 'Appearance', content: appearance },
       { label: 'Background', content: background },
+      { label: 'Desktop', content: desktop },
       { label: 'Effects', content: effects },
     ]));
-    const apply = () => { Object.assign(settings, draft); saveSettings(); applySettings(); };
+    function apply() { Object.assign(settings, draft); saveSettings(); applySettings(); }
     let win;
     $('.foot', body).addEventListener('click', e => {
       const b = e.target.closest('.btn');
@@ -1792,7 +1906,7 @@
       if (b.dataset.act === 'ok') { apply(); win.close(); }
       if (b.dataset.act === 'cancel') win.close();
     });
-    win = WM.create({ key: 'display', title: 'Settings', icon: 'settings', width: 400, height: 480, body });
+    win = WM.create({ key: 'display', title: 'Settings', icon: 'settings', width: 420, height: 520, body });
     return win;
   }
 
@@ -1929,15 +2043,65 @@
   /* ---------------------------------------------------------------------
      Desktop
      --------------------------------------------------------------------- */
-  const ICON_W = 84, ICON_H = 84;
+  let ICON_W = ICON_SIZES[settings.iconSize].w, ICON_H = ICON_SIZES[settings.iconSize].h;
+  let appliedSort = settings.iconSort;
   let iconPos = store.get('iconPos', {});
   let desktopItems = [];
+
+  // Icon size / sort order changed in Settings: rescale saved positions, re-sort
+  function applyIconLayout() {
+    $('#icons').dataset.size = settings.iconSize;
+    const s = ICON_SIZES[settings.iconSize];
+    if (s.w !== ICON_W || s.h !== ICON_H) {
+      const rx = s.w / ICON_W, ry = s.h / ICON_H;
+      Object.keys(iconPos).forEach(k => {
+        iconPos[k] = { x: Math.round(6 + (iconPos[k].x - 6) * rx), y: Math.round(6 + (iconPos[k].y - 6) * ry) };
+      });
+      store.set('iconPos', iconPos);
+      ICON_W = s.w; ICON_H = s.h;
+    }
+    if (settings.iconSort !== appliedSort) {
+      appliedSort = settings.iconSort;
+      iconPos = {};
+      store.set('iconPos', iconPos);
+    }
+    if (desktopItems.length) layoutIcons();
+  }
+
+  const sortedIcons = () => (settings.iconSort === 'name'
+    ? [...desktopItems].sort((a, b) => a.label.localeCompare(b.label))
+    : desktopItems);
+
+  // Nearest free grid cell to (x, y), ignoring the icon being moved
+  function snapToGrid(x, y, self) {
+    const { w: dw, h: dh } = deskSize();
+    const cols = Math.max(1, Math.floor((dw - 6) / ICON_W)), rows = Math.max(1, Math.floor((dh - 8) / ICON_H));
+    const cell = (px, py) => [Math.round((px - 6) / ICON_W), Math.round((py - 6) / ICON_H)];
+    const taken = new Set(desktopItems.filter(o => o !== self).map(o => cell(o.el.offsetLeft, o.el.offsetTop).join(',')));
+    const [c0, r0] = cell(x, y);
+    let best = [clamp(c0, 0, cols - 1), clamp(r0, 0, rows - 1)], bestD = Infinity;
+    for (let c = 0; c < cols; c++) {
+      for (let r = 0; r < rows; r++) {
+        if (taken.has(`${c},${r}`)) continue;
+        const d = (c - c0) ** 2 + (r - r0) ** 2;
+        if (d < bestD) { bestD = d; best = [c, r]; }
+      }
+    }
+    return { x: 6 + best[0] * ICON_W, y: 6 + best[1] * ICON_H };
+  }
+
+  function sortIcons(mode) {
+    settings.iconSort = mode;
+    appliedSort = mode;
+    saveSettings();
+    layoutIcons(true);
+  }
 
   function layoutIcons(reset) {
     if (reset) { iconPos = {}; store.set('iconPos', iconPos); }
     const { w: dw, h: dh } = deskSize();
     const rows = Math.max(1, Math.floor((dh - 8) / ICON_H));
-    desktopItems.forEach((it, i) => {
+    sortedIcons().forEach((it, i) => {
       const def = { x: 6 + Math.floor(i / rows) * ICON_W, y: 6 + (i % rows) * ICON_H };
       const p = iconPos[it.id] || def;
       it.el.style.left = `${clamp(p.x, 0, Math.max(0, dw - ICON_W))}px`;
@@ -2002,7 +2166,13 @@
           el.removeEventListener('pointercancel', up);
           if (!dragged) return;
           el.classList.remove('dragging');
-          iconPos[it.id] = { x: el.offsetLeft, y: el.offsetTop };
+          let p = { x: el.offsetLeft, y: el.offsetTop };
+          if (settings.snap) {
+            p = snapToGrid(p.x, p.y, it);
+            el.style.left = `${p.x}px`;
+            el.style.top = `${p.y}px`;
+          }
+          iconPos[it.id] = p;
           store.set('iconPos', iconPos);
         };
         el.addEventListener('pointermove', move);
@@ -2029,7 +2199,7 @@
       <div class="hero-hello">Hello, I'm</div>
       <div class="hero-name">${esc(OWNER.name)}</div>
       <div class="hero-role">${esc(OWNER.role)}</div>
-      <div class="hero-hint">${coarse ? 'Tap' : 'Double-click'} an icon to start exploring<span class="blink">_</span></div>`;
+      <div class="hero-hint"><span class="hero-verb">${coarse ? 'Tap' : settings.singleClick ? 'Click' : 'Double-click'}</span> an icon to start exploring<span class="blink">_</span></div>`;
   }
 
   function wireDesktop() {
@@ -2070,8 +2240,22 @@
       if (e.target.closest('.window')) return;
       e.preventDefault();
       showMenu(e.clientX, e.clientY, [
+        { label: 'View', sub: [
+          ...Object.entries(ICON_SIZES).map(([id, s]) => ({ label: `${s.label} icons`, checked: settings.iconSize === id, action: () => setSetting('iconSize', id) })),
+          '-',
+          { label: 'Align icons to grid', checked: settings.snap, action: () => { setSetting('snap', !settings.snap); if (settings.snap) layoutIcons(true); } },
+          { label: 'Open with single click', checked: settings.singleClick, action: () => setSetting('singleClick', !settings.singleClick) },
+          { label: 'Show desktop text', checked: settings.hero, action: () => setSetting('hero', !settings.hero) },
+        ] },
+        { label: 'Sort by', sub: [
+          { label: 'Name', checked: settings.iconSort === 'name', action: () => sortIcons('name') },
+          { label: 'Default order', checked: settings.iconSort === 'default', action: () => sortIcons('default') },
+        ] },
         { label: 'Arrange Icons', action: () => layoutIcons(true) },
         { label: 'Refresh', action: () => desktopItems.forEach(it => { it.el.style.animation = 'none'; void it.el.offsetWidth; it.el.style.animation = ''; }) },
+        '-',
+        { label: 'Theme', sub: THEMES.map(t => ({ label: t.label, checked: settings.theme === t.id, action: () => setSetting('theme', t.id) })) },
+        { label: 'Wallpaper', sub: WALLPAPERS.map(w => ({ label: w.label, checked: settings.wallpaper === w.id, action: () => setSetting('wallpaper', w.id) })) },
         '-',
         { label: 'New', sub: [
           { label: 'Text Document', icon: 'txt', action: () => openNotepad() },
@@ -2105,10 +2289,16 @@
       { label: 'Documents', icon: 'docs', big: true, sub: FS.docs.children.map(nodeItem) },
       { label: 'Settings', icon: 'settings', big: true, sub: [
         { label: 'Control Panel', icon: 'settings', action: () => openExplorer(FS.control) },
-        { label: 'Display', icon: 'display', action: () => openApp('display') },
+        { label: 'Settings...', icon: 'display', action: () => openApp('display') },
         { label: 'Themes', icon: 'display', sub: THEMES.map(t => ({
           label: t.label, checked: settings.theme === t.id,
-          action: () => { settings.theme = t.id; saveSettings(); applySettings(); },
+          action: () => setSetting('theme', t.id),
+        })) },
+        { label: 'Wallpaper', icon: 'image', sub: WALLPAPERS.map(w => ({
+          label: w.label, checked: settings.wallpaper === w.id, action: () => setSetting('wallpaper', w.id),
+        })) },
+        { label: 'Icon Size', icon: 'computer', sub: Object.entries(ICON_SIZES).map(([id, sz]) => ({
+          label: sz.label, checked: settings.iconSize === id, action: () => setSetting('iconSize', id),
         })) },
         { label: 'System Properties', icon: 'computer', action: () => openApp('about') },
       ] },
@@ -2122,7 +2312,10 @@
   function tickClock() {
     const d = new Date();
     const c = $('#clock');
-    c.textContent = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    c.textContent = d.toLocaleTimeString([], {
+      hour: settings.clock24 ? '2-digit' : 'numeric', minute: '2-digit',
+      ...(settings.clockSec ? { second: '2-digit' } : {}), hour12: !settings.clock24,
+    });
     c.title = d.toLocaleDateString([], { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
   }
 
@@ -2178,7 +2371,7 @@
     });
 
     tickClock();
-    setInterval(tickClock, 10000);
+    setInterval(tickClock, 1000);
   }
 
   /* ---------------------------------------------------------------------

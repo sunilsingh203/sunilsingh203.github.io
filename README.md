@@ -15,7 +15,9 @@ files and programs.
 - **My Journey**, your story told as a step-by-step "Setup Wizard".
 - **Skills** shown as retro progress bars, **About Me** in a System Properties window, and a **Contact Me** mail window.
 - A **Command Prompt** with commands like `help`, `about`, `projects`, `dir`, `cd`, `type` and `hire`.
-- **4 themes** (Classic, Midnight dark, Spruce, Desert). Visitors pick one in Start → Settings → Themes, in Settings → Appearance (desktop Settings icon), or by typing `theme midnight` in the Command Prompt. The choice is remembered.
+- **9 themes** (Classic, Midnight, Spruce, Desert, Ocean, Rose, Slate, Terminal, High Contrast) and **9 wallpapers**, including a solid color you pick yourself. A "Surprise me!" button picks a random combination.
+- **Desktop options**: small, medium or large icons, align to grid, sort by name, single-click to open, show or hide the name banner, 24-hour clock and seconds.
+- All of these are in the **Settings** icon, on the desktop right-click menu (View, Sort by, Theme, Wallpaper), in Start → Settings, and as Command Prompt commands (`theme`, `wallpaper`, `icons`). Choices are remembered.
 - A **Games** folder with **Snake** (keyboard, swipe or on-screen buttons) and **Pairs**, a memory card game. Both keep a best score.
 - A Run dialog, Help, a Welcome screen with tips, Shut Down, a CRT scanline effect and optional sounds.
 - Works on phones: a single tap opens things and windows fill the screen.
