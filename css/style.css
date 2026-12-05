@@ -516,15 +516,15 @@ fieldset.group legend { padding: 0 4px; }
 .link-list { display: flex; flex-wrap: wrap; gap: 6px; }
 
 /* Skills */
-.skill { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.skill { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
 .skill-main { flex: 1; min-width: 0; }
-.skill-logos { display: flex; justify-content: center; gap: 3px; flex: none; width: 67px; }
-.skill-logo { display: grid; place-items: center; width: 32px; height: 32px; padding: 4px; background: #fff; box-shadow: var(--field); }
+.skill-logos { display: flex; justify-content: center; gap: 2px; flex: none; width: 46px; }
+.skill-logo { display: grid; place-items: center; width: 22px; height: 22px; padding: 3px; background: #fff; box-shadow: var(--field); }
 .skill-logo img, .skill-logo svg { display: block; width: 100%; height: 100%; object-fit: contain; }
 .skill-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
-.skill-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px 8px; text-align: center; background: var(--face); box-shadow: var(--raised); font-size: 11px; line-height: 1.25; }
+.skill-tile { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 4px 7px; text-align: center; background: var(--face); box-shadow: var(--raised); font-size: 11px; line-height: 1.25; }
 .skill-tile .skill-logos { width: auto; }
-.skill-tile .skill-logo { width: 36px; height: 36px; }
+.skill-tile .skill-logo { width: 28px; height: 28px; padding: 4px; }
 .skill-top { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 3px; }
 
 /* Journey wizard */
