@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Portfolio</title>
+  <meta name="description" content="Software developer portfolio — explore it like a retro desktop computer.">
+  <meta name="theme-color" content="#008080">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' shape-rendering='crispEdges'%3E%3Crect x='3.5' y='3.5' width='25' height='18' fill='%23c0c0c0' stroke='%23000'/%3E%3Crect x='6.5' y='6.5' width='19' height='12' fill='%23008080'/%3E%3Crect x='12' y='22' width='8' height='3' fill='%23808080'/%3E%3Crect x='5.5' y='24.5' width='21' height='5' fill='%23c0c0c0' stroke='%23000'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Boot sequence: BIOS text, then splash screen -->
+  <div id="boot" class="boot">
+    <div id="bios-wrap">
+      <div id="bios" class="bios" aria-live="polite"></div>
+      <div class="bios-foot">Press <span class="hl">DEL</span> to enter SETUP &nbsp;·&nbsp; Click or press any key to skip</div>
+    </div>
+    <div id="splash" class="splash" hidden>
+      <div class="splash-logo">
+        <span id="splash-ico" class="splash-ico" aria-hidden="true"></span>
+        <div>
+          <div id="splash-name" class="splash-name"></div>
+          <div id="splash-sub" class="splash-sub"></div>
+        </div>
+      </div>
+      <div class="splash-hint">Starting up&hellip; click to skip</div>
+      <div class="splash-bar"></div>
+    </div>
+  </div>
+
+  <!-- The desktop -->
+  <div id="screen" class="screen" hidden>
+    <main id="desktop" class="desktop">
+      <div id="desk-hero" class="desk-hero"></div>
+      <div id="icons" class="icons" aria-label="Desktop">
+        <div id="marquee" class="marquee" hidden></div>
+      </div>
+      <div id="windows" class="windows"></div>
+    </main>
+
+    <div id="taskbar" class="taskbar">
+      <button id="start-btn" class="start-btn" aria-haspopup="menu" aria-label="Start menu"></button>
+      <div class="taskbar-sep"></div>
+      <div id="tasks" class="tasks"></div>
+      <div class="tray">
+        <button id="vol-btn" class="tray-btn" aria-label="Toggle sound"></button>
+        <span id="clock" class="clock"></span>
+      </div>
+    </div>
+
+    <div id="start-menu" class="start-menu" hidden></div>
+  </div>
+
+  <div id="ctx-menu" class="ctx-menu" hidden></div>
+  <div id="shutdown" class="shutdown" hidden></div>
+  <div id="print-root"></div>
+  <div class="crt" aria-hidden="true"></div>
+
+  <noscript>
+    <div style="padding:2rem;font-family:sans-serif;color:#fff;background:#008080;position:fixed;inset:0">
+      This portfolio is a tiny retro operating system and needs JavaScript to run.
+    </div>
+  </noscript>
+
+  <script src="js/data.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/os.js"></script>
+</body>
+</html>
