@@ -4,7 +4,6 @@
    This is the only file you need to edit. Everything on the site (desktop,
    folders, resume, journey wizard, terminal, etc.) is generated from it.
 
-   Everything below is SAMPLE / PLACEHOLDER data. Replace it with your own.
    Tips:
      - Leave a field as "" (empty) to hide it.
      - Images / PDFs: put the file in the /assets folder and write the path,
@@ -25,130 +24,124 @@ window.PORTFOLIO = {
 
   owner: {
     name: "Sunil",                       // short name (used in many places)
-    fullName: "Sunil Your-Surname",      // full name (resume header)
+    fullName: "Sunil Singh",             // full name (resume header)
     role: "Software Developer",
-    location: "Your City, Country",
+    location: "Chandigarh, India",
     email: "sunilsingh81188@gmail.com",
     phone: "",                           // optional, e.g. "+91 98765 43210"
     avatar: "",                          // optional photo, e.g. "assets/me.jpg"
-    resumePdf: "",                       // optional, e.g. "assets/resume.pdf"
-    tagline: "I build clean, fast and reliable software.",
-    status: "Open to new opportunities",
+    resumePdf: "assets/Sunil-Singh-Software-Developer.pdf",
+    tagline: "I build secure, reliable backends with Java and Spring Boot.",
+    status: "Backend Developer at Vibe Internet Solutions",
     // One-paragraph summary used at the top of the resume
     summary:
-      "Software developer with hands-on experience building web applications end to end — from database design and REST APIs to polished, responsive user interfaces. I care about readable code, good UX and shipping things that work.",
+      "Backend developer building Java and Spring Boot REST APIs for a banking platform, with a 6-month SDE internship on AWS, Docker, Kubernetes and CI/CD. Co-built 100+ REST APIs with SAML2 SSO, RBAC and core banking integration.",
   },
 
   /* Contact form ("Contact Me" window).
      - Leave web3formsKey empty: "Send" opens Gmail in a new browser tab
        with your address, subject and message already filled in.
-     - To receive messages DIRECTLY from the portfolio (visitor just clicks
-       Send, nothing else opens), get a free access key:
-         1. Go to https://web3forms.com
-         2. Enter your email (sunilsingh81188@gmail.com) → "Create Access Key"
-         3. Copy the key from the email they send you and paste it below. */
+     - With a key from https://web3forms.com, messages are sent DIRECTLY
+       from the portfolio to your inbox. */
   contactForm: {
     web3formsKey: "95977c48-5039-42c0-8883-d63e0cbd209e",
   },
 
   /* Paragraphs for "About Me" */
   about: [
-    "Hi! I'm Sunil, a software developer who enjoys turning ideas into products people actually use.",
-    "I mostly work across the stack: JavaScript / TypeScript on the frontend, Node.js and Python on the backend, and whatever database the problem needs.",
-    "When I'm not coding I'm probably learning something new, contributing to side projects, or over-engineering my own portfolio (you're looking at it).",
+    "Hi! I'm Sunil, a backend developer from Chandigarh. I build Java and Spring Boot systems that have to be secure and reliable — the kind a bank runs on.",
+    "At Vibe Internet Solutions I co-built the backend of an internal banking platform: 100+ REST APIs, SAML2 single sign-on, role-based access control and Core Banking System integration. Before that, as an SDE intern at Quark Software, I worked on the cloud side: CI/CD pipelines, Terraform, Docker, Kubernetes and cutting AWS costs.",
+    "I enjoy owning things end to end, from the API and the database to the pipeline that ships it. Outside work I build side projects like GennieReply and solve problems on LeetCode.",
   ],
 
   /* Shown in System Properties as fun "hardware specs" */
   facts: [
-    { label: "Processor", value: "Curious Brain @ 3.0 GHz" },
-    { label: "Memory", value: "64 GB of Stack Overflow answers" },
-    { label: "Cooling", value: "Coffee (liquid cooled)" },
+    { label: "Processor", value: "Java Virtual Brain @ 3.0 GHz" },
+    { label: "Memory", value: "100+ REST APIs and counting" },
+    { label: "Cooling", value: "Chai (liquid cooled)" },
     { label: "Uptime", value: "Always learning" },
   ],
 
-  interests: ["Open source", "UI design", "Chess", "Travel", "Music"],
+  /* Hobbies, shown in About Me under "When I'm not coding". Empty = hidden. */
+  interests: [],
 
   /* Social / external links. They appear in Contact, Links folder, resume */
   links: [
-    { label: "GitHub", url: "https://github.com/your-username", icon: "code" },
-    { label: "LinkedIn", url: "https://www.linkedin.com/in/your-username", icon: "briefcase" },
-    { label: "Website", url: "", icon: "globe" },
+    { label: "GitHub", url: "https://github.com/sunilsingh203", icon: "code" },
+    { label: "LinkedIn", url: "https://www.linkedin.com/in/sunil-singh-326992363", icon: "briefcase" },
+    { label: "LeetCode", url: "https://leetcode.com/u/sunilSinghzzzizzz/", icon: "code" },
+    { label: "Website", url: "https://my-personal-site-peachsigma.vercel.app", icon: "globe" },
   ],
 
   /* Work experience (most recent first) */
   experience: [
     {
-      company: "Company Name",
-      role: "Software Developer",
-      period: "Jan 2024 – Present",
-      location: "City / Remote",
-      summary: "One or two lines about the team, product and your impact.",
+      company: "Vibe Internet Solutions Pvt Ltd",
+      role: "Backend Developer",
+      period: "Jul 2026 – Present",
+      location: "Mohali",
+      summary: "Backend of an internal banking platform, co-built with one other engineer.",
       points: [
-        "Built and shipped feature X used by N users, improving Y by Z%.",
-        "Designed REST APIs and database schema for the ABC module.",
-        "Reduced page load time by 40% by optimising queries and bundling.",
+        "Co-built 100+ REST APIs (team total) for payment collection, approvals, user/role management and client configuration.",
+        "Built SAML2 SSO authentication with database-driven role-based access control (RBAC).",
+        "Built the transaction/payment flow and integrated the bank's Core Banking System (CBS) with the platform.",
+        "Built the maker-checker approval workflow with segregation-of-duty checks.",
+        "Built the backend for the admin dashboard on Spring Boot and MySQL.",
       ],
-      tech: ["React", "Node.js", "PostgreSQL", "AWS"],
+      tech: ["Java", "Spring Boot", "Spring Security (SAML2)", "MySQL", "Flyway"],
     },
     {
-      company: "Previous Company",
-      role: "Software Developer Intern",
-      period: "Jun 2023 – Dec 2023",
-      location: "City",
-      summary: "What the internship was about.",
+      company: "Quark Software Inc.",
+      role: "SDE Intern",
+      period: "Jan 2026 – Jun 2026",
+      location: "Mohali",
+      summary: "Cloud and DevOps internship: pipelines, infrastructure as code and cost optimisation.",
       points: [
-        "Developed internal dashboard used by the operations team.",
-        "Wrote unit and integration tests, raising coverage from 30% to 75%.",
+        "Built CI/CD pipelines for 4+ projects using Azure DevOps and GitHub Actions.",
+        "Automated Amazon ECR cleanup with a Python script that filters out unused images, lowering storage cost.",
+        "Provisioned 10+ AWS resources with Terraform and built 3+ custom AMIs, replacing ~20 minutes of manual setup with a one-click launch.",
+        "Cut NAT Gateway cost by ~55% (~$32 to ~$14) by analysing traffic patterns, adding VPC endpoints and optimising routing.",
       ],
-      tech: ["JavaScript", "Python", "Django"],
+      tech: ["AWS", "Terraform", "Kubernetes", "Docker", "Azure DevOps", "GitHub Actions", "Python"],
     },
   ],
 
   /* Projects. Each becomes a "ProjectName.exe" in the Projects folder */
   projects: [
     {
-      name: "ProjectOne",
-      tagline: "A short one-line pitch for the project",
+      name: "GennieReply",
+      tagline: "AI email assistant that writes replies inside Gmail and Outlook",
       year: "2025",
-      type: "Web application",
-      role: "Solo developer",
-      status: "Live",
+      type: "AI tool + Chrome extension",
+      role: "",
+      status: "Published on the Chrome Web Store",
       description:
-        "Describe the problem, what you built and why it matters. Two or three sentences are perfect.",
+        "An AI email reply generator built on the Gemini API and served through a Spring Boot REST backend. A Chrome extension adds context-aware reply suggestions right inside Gmail and Outlook.",
       highlights: [
-        "Key feature or technical challenge you solved",
-        "Interesting number: users, performance, stars...",
-        "Something you learned",
+        "Gemini API (LLM) integration behind a Spring Boot REST backend",
+        "Chrome extension published on the Chrome Web Store, generating replies inline in Gmail and Outlook",
+        "Backend dockerised and deployed on Azure, tested across environments before release",
       ],
-      tech: ["React", "TypeScript", "Node.js", "MongoDB"],
-      image: "",            // e.g. "assets/projects/projectone.png"
-      github: "https://github.com/your-username/project-one",
-      live: "",             // e.g. "https://projectone.app"
-    },
-    {
-      name: "ProjectTwo",
-      tagline: "Another cool thing you built",
-      year: "2024",
-      type: "Mobile app",
-      role: "Frontend developer",
-      status: "Completed",
-      description: "Short description of the project.",
-      highlights: ["Highlight one", "Highlight two"],
-      tech: ["React Native", "Firebase"],
-      image: "",
+      tech: ["Spring Boot", "Gemini API", "Chrome Extension", "Docker", "Azure"],
+      image: "",            // e.g. "assets/projects/gennie-reply.png"
       github: "",
-      live: "",
+      live: "",             // e.g. the Chrome Web Store link
     },
     {
-      name: "ProjectThree",
-      tagline: "A CLI tool / library / experiment",
-      year: "2024",
-      type: "Open-source tool",
-      role: "Author",
-      status: "Maintained",
-      description: "Short description of the project.",
-      highlights: ["Highlight one", "Highlight two"],
-      tech: ["Python"],
+      name: "OptiCloud",
+      tagline: "Azure cost optimisation platform",
+      year: "2026",
+      type: "Cloud tool",
+      role: "",
+      status: "",
+      description:
+        "A Python platform that audits Azure VM, storage and networking usage and finds wasteful resources, tested on a personal Azure account.",
+      highlights: [
+        "Automated detection-and-remediation workflows for wasteful resources",
+        "Historical cost tracking and dashboards",
+        "Built on the Azure Cost Management APIs, with infrastructure in Terraform",
+      ],
+      tech: ["Python", "Azure", "Terraform", "Azure Cost Management APIs"],
       image: "",
       github: "",
       live: "",
@@ -157,91 +150,109 @@ window.PORTFOLIO = {
 
   /* Skills. level = 0–100 (shown as a retro progress bar)
      Each skill gets its logo automatically from its name (React, Python,
-     Docker, AWS, ...). "HTML & CSS" shows both logos. To pick a logo
+     Docker, AWS, ...). "Git & GitHub" shows both logos. To pick a logo
      yourself add  icon: "react"  (any name from https://devicon.dev),
      icon: "assets/my-logo.png", or  icons: ["html5", "css3"]. */
   skills: [
     {
       category: "Languages",
       items: [
-        { name: "JavaScript / TypeScript", level: 85 },
+        { name: "Java", level: 90 },
         { name: "Python", level: 75 },
-        { name: "Java", level: 60 },
-        { name: "SQL", level: 70 },
-      ],
-    },
-    {
-      category: "Frontend",
-      items: [
-        { name: "React", level: 85 },
-        { name: "HTML & CSS", level: 90 },
-        { name: "Tailwind CSS", level: 75 },
+        { name: "JavaScript", level: 65 },
       ],
     },
     {
       category: "Backend",
       items: [
-        { name: "Node.js / Express", level: 80 },
-        { name: "REST APIs", level: 80 },
-        { name: "PostgreSQL / MongoDB", level: 70 },
+        { name: "Spring Boot", level: 92 },
+        { name: "Spring Security (SAML2)", level: 85 },
+        { name: "REST APIs", level: 90 },
+        { name: "API auth & RBAC", level: 85, icon: "settings" },
+        { name: "Flyway", level: 70, icon: "database" },
+        { name: "Gemini API (LLM)", level: 70, icon: "api" },
+      ],
+    },
+    {
+      category: "Frontend",
+      items: [
+        { name: "React", level: 65 },
+      ],
+    },
+    {
+      category: "Databases",
+      items: [
+        { name: "MySQL", level: 85 },
+        { name: "MongoDB", level: 65 },
+      ],
+    },
+    {
+      category: "Cloud & DevOps",
+      items: [
+        { name: "AWS (EC2, S3, VPC, IAM, ECR)", level: 80 },
+        { name: "Azure", level: 75 },
+        { name: "Docker", level: 85 },
+        { name: "Kubernetes", level: 75 },
+        { name: "Helm", level: 60 },
+        { name: "Terraform", level: 75 },
+        { name: "CI/CD (GitHub Actions, Azure DevOps)", level: 80, icons: ["githubactions", "azuredevops"] },
       ],
     },
     {
       category: "Tools",
       items: [
         { name: "Git & GitHub", level: 85 },
-        { name: "Docker", level: 60 },
-        { name: "Linux", level: 65 },
+        { name: "Maven", level: 80 },
+        { name: "Postman", level: 85 },
+        { name: "Linux", level: 75 },
       ],
     },
   ],
 
   education: [
     {
-      school: "Your University",
-      degree: "B.Tech in Computer Science",
-      period: "2019 – 2023",
-      location: "City",
-      details: ["CGPA: 8.5 / 10", "Relevant courses: Data Structures, DBMS, Operating Systems"],
+      school: "Chandigarh College of Engineering & Technology (Degree Wing), Panjab University",
+      degree: "B.E. in Computer Science and Engineering",
+      period: "2022 – 2026",
+      location: "Chandigarh",
+      details: [],
     },
   ],
 
-  certificates: [
-    { name: "Certificate Name", issuer: "Issuer", year: "2024", url: "" },
-  ],
+  certificates: [],
 
   /* "My Journey" — shown as a step-by-step Setup Wizard.
      unlocked = skills "installed" at that step (optional) */
   journey: [
     {
-      year: "2018",
-      title: "Hello, World!",
-      text: "Wrote my first line of code and got hooked on making the computer do what I want.",
-      unlocked: ["Curiosity", "HTML"],
-    },
-    {
-      year: "2019",
+      year: "2022",
       title: "Started Computer Science",
-      text: "Joined university and learned the fundamentals: data structures, algorithms and how computers really work.",
-      unlocked: ["C", "Data Structures"],
+      text: "Joined the B.E. in Computer Science and Engineering at CCET, Panjab University, Chandigarh.",
+      unlocked: ["Java", "Problem solving"],
     },
     {
-      year: "2021",
-      title: "First real project",
-      text: "Built and deployed my first full-stack app. Broke production (my own) for the first time, too.",
-      unlocked: ["JavaScript", "Node.js", "Git"],
+      year: "2025",
+      title: "Shipped GennieReply",
+      text: "Built an AI email assistant on the Gemini API with a Spring Boot backend, and published its Chrome extension on the Chrome Web Store.",
+      unlocked: ["Spring Boot", "Gemini API", "Docker", "Azure"],
     },
     {
-      year: "2023",
-      title: "First job in tech",
-      text: "Joined a team as an intern and learned what shipping software with other people looks like.",
-      unlocked: ["Teamwork", "Code reviews", "React"],
+      year: "Jan 2026",
+      title: "SDE Intern at Quark Software",
+      text: "Built CI/CD pipelines, provisioned AWS with Terraform and cut NAT Gateway cost by ~55%.",
+      unlocked: ["AWS", "Terraform", "Kubernetes", "CI/CD"],
     },
     {
-      year: "2024",
-      title: "Software Developer",
-      text: "Working full time as a developer, owning features end to end and always learning.",
-      unlocked: ["System design", "Cloud"],
+      year: "2026",
+      title: "Graduated",
+      text: "Completed my B.E. in Computer Science and Engineering from Panjab University.",
+      unlocked: ["B.E. CSE"],
+    },
+    {
+      year: "Jul 2026",
+      title: "Backend Developer at Vibe",
+      text: "Co-building the backend of a banking platform: 100+ REST APIs, SAML2 SSO, RBAC and Core Banking integration.",
+      unlocked: ["Spring Security", "RBAC", "Banking systems"],
     },
   ],
 
@@ -256,8 +267,8 @@ window.PORTFOLIO = {
       content: "1. Works on my machine\n2. Fixed it by turning it off and on again\n3. It's not a bug, it's a feature",
     },
     {
-      name: "tabs_vs_spaces.txt",
-      content: "Decision: use whatever the formatter says.\nArgument closed.",
+      name: "NullPointerException.log",
+      content: "Exception in thread \"main\" java.lang.NullPointerException\n    at Life.getSleep(Life.java:42)\n\nFixed with Optional.ofNullable(coffee).",
     },
   ],
 

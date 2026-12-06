@@ -1033,6 +1033,8 @@
     ['fastapi', /\bfastapi/], ['spring', /\bspring/], ['graphql', /\bgraphql/],
     ['mongodb', /\bmongo/], ['postgresql', /\bpostgres/], ['mysql', /\bmysql/], ['sqlite', /\bsqlite/],
     ['redis', /\bredis/], ['firebase', /\bfirebase/], ['supabase', /\bsupabase/],
+    ['githubactions', /\bgithub actions/], ['azuredevops', /\bazure devops/], ['terraform', /\bterraform/],
+    ['helm', /\bhelm\b/], ['maven', /\bmaven/], ['gradle', /\bgradle/],
     ['amazonwebservices', /\baws\b|amazon web services/], ['googlecloud', /\bgcp\b|google cloud/], ['azure', /\bazure/],
     ['docker', /\bdocker/], ['kubernetes', /\bkubernetes|\bk8s\b/], ['github', /\bgithub/], ['gitlab', /\bgitlab/],
     ['git', /^git\b|\bgit$/], ['linux', /\blinux|\bubuntu/], ['bash', /\bbash\b|\bshell\b/], ['vscode', /\bvs ?code/],
